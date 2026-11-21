@@ -1,9 +1,12 @@
 <?php
 /**
  * Page de paiement : nom, e-mail, WhatsApp et formule, puis deux façons de payer :
- * - « Payer maintenant » : paiement en ligne avec CinetPay, l'accès s'ouvre dès que CinetPay confirme ;
+ * - « Payer maintenant » : la demande est enregistrée, puis l'élève part sur le lien de paiement
+ *   CinetPay d'Alan ; Alan active l'accès depuis l'admin quand il voit le paiement dans CinetPay.
+ *   Si le lien est retiré dans les réglages et que les clés API sont collées, paiement automatique
+ *   (l'accès s'ouvre dès que CinetPay confirme).
  * - « Finaliser sur WhatsApp » : la demande arrive dans l'admin, Alan active l'accès après le paiement.
- * Tant que CinetPay n'est pas configuré (Admin > Réglages), seul le bouton WhatsApp s'affiche.
+ * Sans lien ni clés, seul le bouton WhatsApp s'affiche.
  */
 declare(strict_types=1);
 require __DIR__ . '/app/paiement.php';
@@ -30,8 +33,9 @@ $valeurs = [
     'email' => (string) ($_POST['email'] ?? ($inscrit['email'] ?? ($u['email'] ?? ''))),
     'whatsapp' => (string) ($_POST['whatsapp'] ?? (isset($inscrit['whatsapp']) ? formater_whatsapp($inscrit['whatsapp']) : '')),
 ];
-$enLigne = cinetpay_configure();
-$moyen = $enLigne && ($_POST['moyen'] ?? 'en_ligne') !== 'whatsapp' ? 'en_ligne' : 'whatsapp';
+$lienPaiement = lien_paiement_cinetpay();
+$enLigne = $lienPaiement !== '' || cinetpay_configure();
+$moyen = !$enLigne || ($_POST['moyen'] ?? 'en_ligne') === 'whatsapp' ? 'whatsapp' : ($lienPaiement !== '' ? 'lien' : 'en_ligne');
 $erreurs = [];
 $attenteManuelle = null; // demande enregistrée quand le paiement en ligne n'est pas encore activé
 $dejaAcces = false;
@@ -86,20 +90,32 @@ if (est_post()) {
                     $erreurs['general'] = 'Le guichet de paiement ne répond pas pour le moment. Réessaie dans quelques minutes, ou écris-nous sur WhatsApp pour payer par Mobile Money.';
                 }
             } else {
-                // Finaliser sur WhatsApp (choix de l'élève, ou paiement en ligne pas encore activé).
-                $st = db()->prepare("SELECT id FROM demandes WHERE utilisateur_id = ? AND formation_id = ? AND statut = 'en_attente'");
+                // Lien de paiement CinetPay ou WhatsApp : la demande arrive dans l'admin,
+                // Alan active l'accès quand il a reçu le paiement.
+                $st = db()->prepare("SELECT id, formule, moyen FROM demandes WHERE utilisateur_id = ? AND formation_id = ? AND statut = 'en_attente'");
                 $st->execute([$eleve['id'], $f['id']]);
-                if (!$st->fetchColumn()) {
-                    db()->prepare("INSERT INTO demandes (utilisateur_id, formation_id, formule, statut, cree_le) VALUES (?,?,?,'en_attente',?)")
-                        ->execute([$eleve['id'], $f['id'], $formule['nom'], maintenant()]);
+                $existante = $st->fetch();
+                if (!$existante) {
+                    db()->prepare("INSERT INTO demandes (utilisateur_id, formation_id, formule, moyen, statut, cree_le) VALUES (?,?,?,?,'en_attente',?)")
+                        ->execute([$eleve['id'], $f['id'], $formule['nom'], $moyen, maintenant()]);
+                } elseif ($existante['formule'] !== $formule['nom'] || $existante['moyen'] !== $moyen) {
+                    db()->prepare('UPDATE demandes SET formule = ?, moyen = ? WHERE id = ?')->execute([$formule['nom'], $moyen, $existante['id']]);
+                }
+                if (!$existante || $existante['formule'] !== $formule['nom'] || $existante['moyen'] !== $moyen) {
+                    $consigne = $moyen === 'lien'
+                        ? 'Il paie par ton <strong>lien de paiement CinetPay</strong> : quand tu vois son paiement dans ton compte CinetPay, active son accès dans l\'admin (« Paiement reçu : activer »).'
+                        : ($enLigne ? 'Il a choisi de finaliser sur WhatsApp' : 'Le paiement en ligne n\'est pas encore activé') . ' : envoie-lui les infos de paiement, puis active son accès dans l\'admin.';
                     envoyer_email(
                         ADMIN_EMAIL,
-                        'Nouvelle demande : ' . $nom,
+                        'Nouvelle demande : ' . $nom . ($moyen === 'lien' ? ' (lien CinetPay)' : ' (WhatsApp)'),
                         'Nouvelle demande d\'inscription',
-                        '<p><strong>' . e($nom) . '</strong> (' . e($email) . ', WhatsApp ' . e(formater_whatsapp($whatsapp)) . ') veut la formule ' . e($formule['nom']) . ' (' . e(prix($formule['prix'])) . ').</p><p>' . ($enLigne ? 'Il a choisi de finaliser sur WhatsApp' : 'Le paiement en ligne n\'est pas encore activé') . ' : envoie-lui les infos de paiement, puis active son accès dans l\'admin.</p>',
+                        '<p><strong>' . e($nom) . '</strong> (' . e($email) . ', WhatsApp ' . e(formater_whatsapp($whatsapp)) . ') veut la formule ' . e($formule['nom']) . ' (' . e(prix($formule['prix'])) . ').</p><p>' . $consigne . '</p>',
                         'Ouvrir l\'admin',
                         url('admin/')
                     );
+                }
+                if ($moyen === 'lien') {
+                    rediriger($lienPaiement);
                 }
                 $attenteManuelle = ['formule' => $formule, 'nom' => $nom, 'email' => $email];
             }
@@ -127,7 +143,7 @@ entete('Paiement', ['classe' => 'page-paiement']);
     <section class="carte-app paiement__formulaire">
       <p class="paiement__etape">Dernière étape</p>
       <h1 class="titre-app">Finalise ton inscription</h1>
-      <p class="paiement__intro"><?= $enLigne ? 'Remplis tes informations, choisis ta formule, puis paie en ligne ou finalise sur WhatsApp. Ton accès s\'ouvre dès que le paiement est confirmé.' : 'Remplis tes informations et choisis ta formule, puis finalise sur WhatsApp : on t\'envoie les infos de paiement et ton accès s\'ouvre dès que le paiement est reçu.' ?></p>
+      <p class="paiement__intro"><?= $enLigne ? 'Remplis tes informations, choisis ta formule, puis paie en ligne ou finalise sur WhatsApp. Ton accès s\'ouvre dès que ton paiement est confirmé.' : 'Remplis tes informations et choisis ta formule, puis finalise sur WhatsApp : on t\'envoie les infos de paiement et ton accès s\'ouvre dès que le paiement est reçu.' ?></p>
       <?php if (!empty($erreurs['general'])): ?><p class="message message--erreur" role="alert"><?= e($erreurs['general']) ?></p><?php endif; ?>
       <form method="post" class="formulaire" novalidate>
         <?= champ_csrf() ?>
@@ -155,7 +171,11 @@ entete('Paiement', ['classe' => 'page-paiement']);
         <?php $actuelle = $formules[array_search($choix, $ids, true)]; ?>
         <?php if ($enLigne): ?>
           <button class="bouton bouton--plein paiement__payer" type="submit" name="moyen" value="en_ligne">Payer maintenant <span id="montant-bouton"><?= e(prix($actuelle['prix'])) ?></span></button>
-          <p class="paiement__securite">Paiement sécurisé par CinetPay : Wave, Orange Money, MTN, Moov ou carte bancaire.</p>
+          <?php if ($lienPaiement !== ''): ?>
+            <p class="paiement__securite paiement__consigne">Tu passes sur la page de paiement sécurisée de CinetPay (Wave, Orange Money, MTN, Moov ou carte). Là-bas, coche <strong>seulement la formule <span id="formule-lien"><?= e($actuelle['nom']) ?></span></strong> et mets <strong>le même e-mail</strong> : ton accès s'ouvre dès que ton paiement est vérifié, et tu reçois un e-mail.</p>
+          <?php else: ?>
+            <p class="paiement__securite">Paiement sécurisé par CinetPay : Wave, Orange Money, MTN, Moov ou carte bancaire.</p>
+          <?php endif; ?>
           <p class="paiement__ou"><span>ou</span></p>
         <?php endif; ?>
         <button class="bouton bouton--plein <?= $enLigne ? 'bouton--verre' : '' ?> paiement__wa" type="submit" name="moyen" value="whatsapp"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></svg>Finaliser sur WhatsApp</button>
@@ -181,7 +201,7 @@ entete('Paiement', ['classe' => 'page-paiement']);
   document.querySelectorAll('.paiement input[name="formule"]').forEach(function (r) {
     r.addEventListener('change', function () {
       ['montant-bouton', 'montant-recap'].forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = r.dataset.prix; });
-      var nom = document.getElementById('formule-recap'); if (nom) nom.textContent = r.dataset.nom;
+      ['formule-recap', 'formule-lien'].forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = r.dataset.nom; });
     });
   });
 </script>

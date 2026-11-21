@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../app/admin.php';
 require_once __DIR__ . '/../app/auth.php';
+require_once __DIR__ . '/../app/paiement.php';
 
 if (est_post()) {
     verifier_csrf();
@@ -72,6 +73,14 @@ if (est_post()) {
             definir_reglage('cinetpay_apikey', $cle);
         }
         flash('succes', reglage('cinetpay_apikey') !== '' ? 'Paiement en ligne CinetPay activé.' : 'ID de site enregistré. Ajoute la clé API pour activer le paiement en ligne.');
+    } elseif ($action === 'cinetpay_lien') {
+        $lien = trim((string) ($_POST['cinetpay_lien'] ?? ''));
+        if ($lien !== '' && !lien_paiement_valide($lien)) {
+            flash('erreur', 'Ce lien ne ressemble pas à un lien de paiement CinetPay (il doit commencer par https://pay.cinetpay.net/ ou un autre domaine cinetpay).');
+            rediriger('/admin/reglages.php');
+        }
+        definir_reglage('cinetpay_lien', $lien);
+        flash($lien !== '' ? 'succes' : 'info', $lien !== '' ? 'Lien de paiement CinetPay enregistré : le bouton « Payer maintenant » y envoie les élèves.' : 'Lien de paiement retiré.' . (cinetpay_configure() ? ' « Payer maintenant » utilise maintenant le paiement automatique (clés API).' : ' Seul « Finaliser sur WhatsApp » reste affiché.'));
     } elseif ($action === 'test_email') {
         $ok = envoyer_email(ADMIN_EMAIL, 'Test d\'envoi Idjô Académie', 'L\'envoi d\'e-mails fonctionne', '<p>Si tu lis ce message, les e-mails de confirmation et les liens de connexion partent bien.</p>');
         flash($ok ? 'succes' : 'erreur', $ok ? 'E-mail de test envoyé à ' . ADMIN_EMAIL . '. Regarde aussi dans les spams.' : 'L\'envoi a échoué. Vérifie la configuration e-mail de l\'hébergement.');
@@ -99,9 +108,22 @@ admin_entete('Réglages', 'reglages');
   </section>
 
   <section class="carte-app">
+    <h2 class="titre-bloc-app">Lien de paiement CinetPay</h2>
+    <?php $lienActuel = lien_paiement_cinetpay(); ?>
+    <p class="petit"><?= $lienActuel !== ''
+        ? 'Actif : « Payer maintenant » enregistre la demande (visible au tableau de bord) puis envoie l\'élève sur ce lien. CinetPay ne prévient pas le site : quand tu vois le paiement dans ton compte CinetPay, clique « Paiement reçu : activer ».'
+        : 'Aucun lien : « Payer maintenant » utilise le paiement automatique si les clés API ci-dessous sont collées, sinon seul WhatsApp est proposé.' ?></p>
+    <form method="post" class="formulaire">
+      <?= champ_csrf() ?><input type="hidden" name="action" value="cinetpay_lien">
+      <label class="champ"><span>Lien de paiement <small>(laisse vide pour le retirer)</small></span><input type="url" name="cinetpay_lien" value="<?= e($lienActuel) ?>" placeholder="https://pay.cinetpay.net/link/…" autocomplete="off"></label>
+      <button class="bouton" type="submit">Enregistrer</button>
+    </form>
+  </section>
+
+  <section class="carte-app">
     <h2 class="titre-bloc-app">Paiement en ligne (CinetPay)</h2>
     <?php $cinetpayActif = reglage('cinetpay_site_id') !== '' && reglage('cinetpay_apikey') !== ''; ?>
-    <p class="petit"><?= $cinetpayActif
+    <p class="petit"><?= lien_paiement_cinetpay() !== '' ? 'Le lien de paiement ci-dessus passe avant ces clés. ' : '' ?><?= $cinetpayActif
         ? 'Activé : les élèves paient sur la page de paiement (Wave, Orange Money, MTN, Moov, carte) et leur accès s\'ouvre tout seul.'
         : 'Pas encore activé : la page de paiement envoie les élèves sur WhatsApp. Colle ici l\'ID de site et la clé API de ton compte marchand CinetPay (rubrique Intégrations / API).' ?></p>
     <form method="post" class="formulaire">

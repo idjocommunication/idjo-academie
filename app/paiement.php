@@ -13,6 +13,27 @@ function cinetpay_configure(): bool
     return reglage('cinetpay_site_id') !== '' && reglage('cinetpay_apikey') !== '';
 }
 
+/** Lien de paiement CinetPay d'Alan (modifiable dans Admin > Réglages). */
+const LIEN_PAIEMENT_DEFAUT = 'https://pay.cinetpay.net/link/8hhsn5ktzb5bt01r';
+
+/**
+ * Lien de paiement utilisé par « Payer maintenant », ou '' s'il est retiré dans les réglages.
+ * Il passe avant le paiement automatique par clés API : CinetPay ne prévient pas le site,
+ * l'accès s'active donc à la main depuis l'admin.
+ */
+function lien_paiement_cinetpay(): string
+{
+    return reglage('cinetpay_lien', LIEN_PAIEMENT_DEFAUT);
+}
+
+function lien_paiement_valide(string $url): bool
+{
+    $hote = parse_url($url, PHP_URL_HOST);
+    return str_starts_with($url, 'https://') && is_string($hote)
+        && preg_match('/(^|\.)cinetpay\.(net|com)$/', $hote) === 1
+        && filter_var($url, FILTER_VALIDATE_URL) !== false;
+}
+
 /** Appel JSON à l'API CinetPay. Renvoie la réponse décodée, ou lève une exception. */
 function cinetpay_appel(string $chemin, array $donnees): array
 {

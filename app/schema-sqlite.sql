@@ -94,6 +94,7 @@ CREATE TABLE IF NOT EXISTS demandes (
   utilisateur_id INTEGER NOT NULL REFERENCES utilisateurs(id) ON DELETE CASCADE,
   formation_id INTEGER NOT NULL REFERENCES formations(id) ON DELETE CASCADE,
   formule TEXT NOT NULL DEFAULT '',
+  moyen TEXT NOT NULL DEFAULT 'whatsapp',
   statut TEXT NOT NULL DEFAULT 'en_attente',
   cree_le TEXT NOT NULL
 );

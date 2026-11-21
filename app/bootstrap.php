@@ -5,10 +5,16 @@
  */
 declare(strict_types=1);
 
-/** Seul compte autorisé à entrer dans l'admin (e-mail vérifié obligatoire). */
-const ADMIN_EMAIL = 'idjocommunication@gmail.com';
+/**
+ * Seul compte autorisé à entrer dans l'admin (e-mail vérifié obligatoire).
+ * Pour les tests sur le serveur PHP local uniquement (jamais sur Hostinger), une adresse de test
+ * peut la remplacer avec la variable d'environnement IDJO_ADMIN_TEST.
+ */
+define('ADMIN_EMAIL', PHP_SAPI === 'cli-server' && filter_var((string) getenv('IDJO_ADMIN_TEST'), FILTER_VALIDATE_EMAIL)
+    ? strtolower((string) getenv('IDJO_ADMIN_TEST'))
+    : 'idjocommunication@gmail.com');
 const RACINE = __DIR__ . '/..';
-const VERSION_SCHEMA = '4';
+const VERSION_SCHEMA = '5';
 
 date_default_timezone_set('Africa/Abidjan');
 mb_internal_encoding('UTF-8');
@@ -137,6 +143,7 @@ function installer_si_besoin(PDO $pdo): void
     }
     // Colonnes ajoutées après coup (les tables déjà créées ne les ont pas encore).
     ajouter_colonne($pdo, 'prospects', 'email', pilote() === 'mysql' ? "VARCHAR(190) NOT NULL DEFAULT '' AFTER whatsapp" : "TEXT NOT NULL DEFAULT ''");
+    ajouter_colonne($pdo, 'demandes', 'moyen', pilote() === 'mysql' ? "VARCHAR(20) NOT NULL DEFAULT 'whatsapp' AFTER formule" : "TEXT NOT NULL DEFAULT 'whatsapp'");
     $pdo->prepare("REPLACE INTO reglages (cle, valeur) VALUES ('version_schema', ?)")->execute([VERSION_SCHEMA]);
     if ((int) $pdo->query('SELECT COUNT(*) FROM formations')->fetchColumn() === 0) {
         importer_formation_initiale($pdo);

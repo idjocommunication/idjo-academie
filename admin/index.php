@@ -44,7 +44,7 @@ admin_entete('Tableau de bord', 'tableau');
 <section class="carte-app">
   <h2 class="titre-bloc-app">Demandes de déblocage</h2>
   <?php if (!$demandes): ?>
-    <p class="petit">Aucune demande en attente. Quand un élève clique sur « Débloquer », sa demande arrive ici et tu reçois un e-mail.</p>
+    <p class="petit">Aucune demande en attente. Quand un élève paie par ton lien CinetPay, choisit WhatsApp ou clique sur « Débloquer », sa demande arrive ici et tu reçois un e-mail.</p>
   <?php else: ?>
   <div class="tableau-defilant">
   <table class="tableau-admin">
@@ -54,7 +54,7 @@ admin_entete('Tableau de bord', 'tableau');
       <tr>
         <td><a href="/admin/eleve.php?id=<?= (int) $d['utilisateur_id'] ?>"><?= e($d['nom'] ?: $d['email']) ?></a><br><span class="petit"><?= e($d['email']) ?></span></td>
         <td><?= e($d['formation_titre']) ?></td>
-        <td><?= e($d['formule']) ?></td>
+        <td><?= e($d['formule']) ?><?php if (($d['moyen'] ?? '') === 'lien'): ?><br><span class="badge-app badge-app--attente">Lien CinetPay : vérifie le paiement</span><?php elseif (($d['moyen'] ?? '') === 'whatsapp'): ?><br><span class="petit">Par WhatsApp</span><?php endif; ?></td>
         <td class="petit"><?= e(date('d/m/Y H:i', strtotime($d['cree_le']))) ?></td>
         <td class="actions-ligne">
           <form method="post"><?= champ_csrf() ?><input type="hidden" name="demande" value="<?= (int) $d['id'] ?>"><input type="hidden" name="action" value="activer"><button class="bouton bouton--petit" type="submit">Paiement reçu : activer</button></form>

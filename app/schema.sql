@@ -99,6 +99,7 @@ CREATE TABLE IF NOT EXISTS demandes (
   utilisateur_id INT UNSIGNED NOT NULL,
   formation_id INT UNSIGNED NOT NULL,
   formule VARCHAR(40) NOT NULL DEFAULT '',
+  moyen VARCHAR(20) NOT NULL DEFAULT 'whatsapp',      -- whatsapp ou lien (lien de paiement CinetPay)
   statut VARCHAR(20) NOT NULL DEFAULT 'en_attente',   -- en_attente, acceptee, ignoree
   cree_le DATETIME NOT NULL,
   INDEX (statut),
