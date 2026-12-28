@@ -9,7 +9,8 @@
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var android = /Android/.test(ua);
   var integre = /FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|; wv\)/.test(ua);
-  var dansChrome = /[?&]chrome=1/.test(location.search);
+  var marques = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+  var dansChrome = /[?&]chrome=1/.test(location.search) || (!integre && marques.some(function (m) { return m.brand === "Google Chrome"; }));
   var attente = null;
 
   function dire(t, p) { titre.textContent = t; texte.textContent = p; }
@@ -55,11 +56,11 @@
       bouton.onclick = versChrome;
     } else if (android) {
       repos("Réessayer");
-      texte.textContent = "Si rien ne se passe, touche les trois points ⋮ en haut à droite, puis « Ajouter à l'écran d'accueil ».";
+      texte.textContent = "L'application est peut-être déjà sur ton écran d'accueil. Sinon, touche les trois points ⋮ en haut à droite, puis « Ajouter à l'écran d'accueil ».";
     } else {
       repos("Réessayer");
       texte.textContent = /Chrome\//.test(ua)
-        ? "L'application est peut-être déjà installée : cherche « Idjô Académie » sur ton ordinateur."
+        ? "L'application est peut-être déjà installée : cherche « Idjô Académie » dans le menu Démarrer. Sinon, clique sur l'icône d'installation à droite de la barre d'adresse."
         : "Ce navigateur ne permet pas l'installation. Ouvre cette page dans Chrome ou Edge.";
     }
   }
@@ -78,6 +79,6 @@
     bouton.textContent = "Préparation…";
     texte.textContent = "Encore quelques secondes, reste sur cette page.";
     // Chrome sur téléphone peut attendre une trentaine de secondes avant d'autoriser l'installation.
-    attente = setTimeout(secours, android ? 33000 : 6000);
+    attente = setTimeout(secours, android ? 33000 : 4000);
   };
 })();
