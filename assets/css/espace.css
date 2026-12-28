@@ -287,15 +287,12 @@ code { font-size: 0.8125rem; background: var(--fond-doux); border: 1px solid var
 }
 
 /* ---------- Application installée ---------- */
-.installer-app { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: #08060A; color: #FFFFFF; border-radius: 20px; padding: 20px 24px; margin-bottom: 32px; }
-.installer-app img { border-radius: 14px; flex: none; }
-.installer-app__texte { flex: 1 1 230px; }
-.installer-app h2 { font-family: var(--titres); font-weight: 600; font-size: 1.2rem; line-height: 1.2; color: #FFFFFF; margin-bottom: 6px; }
-.installer-app p { font-size: 0.9375rem; color: #D9D0D8; }
-.installer-app strong { color: #FFFFFF; }
-.installer-app p svg { display: inline; vertical-align: -3px; }
-.installer-app__actions { display: flex; align-items: center; gap: 16px; }
-.installer-app__fermer { background: none; border: 0; min-height: 44px; padding: 0 6px; font: inherit; font-size: 0.9375rem; color: #D9D0D8; text-decoration: underline; cursor: pointer; }
+.installer-app { display: flex; align-items: center; gap: 14px; background: #08060A; color: #FFFFFF; border-radius: 20px; padding: 12px 14px; margin-bottom: 28px; text-decoration: none; transition: transform .15s ease; }
+.installer-app:active { transform: scale(.98); }
+.installer-app img { border-radius: 12px; flex: none; }
+.installer-app__texte { flex: 1; min-width: 0; display: grid; font-size: 0.875rem; line-height: 1.35; color: #D9D0D8; }
+.installer-app__texte strong { font-size: 1rem; font-weight: 600; color: #FFFFFF; }
+.installer-app__bouton { flex: none; min-height: 46px; padding: 0 20px; display: grid; place-items: center; border-radius: 14px; background: var(--neon); color: #FFFFFF; font-weight: 600; }
 .onglets-app { display: none; }
 
 @media (display-mode: standalone) {

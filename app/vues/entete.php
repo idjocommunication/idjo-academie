@@ -14,6 +14,7 @@ $zone = $opts['zone'] ?? '';
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <script>addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.idjoInvite=e});</script>
   <link rel="manifest" href="/app.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">

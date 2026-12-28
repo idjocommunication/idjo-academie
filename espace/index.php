@@ -38,6 +38,8 @@ entete('Mes formations', ['zone' => 'espace']);
   <p class="chapeau-app"><?= $mes ? 'Reprends là où tu t\'es arrêté.' : 'Ton compte est prêt. Débloque une formation pour commencer, ou regarde les leçons d\'aperçu gratuites.' ?></p>
 </section>
 
+<?php require __DIR__ . '/../app/vues/installer.php'; ?>
+
 <?php foreach ($mes as $f):
     [$faites, $total, $pct] = $f['progression'];
     $modules = structure_formation((int) $f['id']);
@@ -140,8 +142,6 @@ if ($apercus): ?>
   </ul>
 </section>
 <?php endif; ?>
-
-<?php require __DIR__ . '/../app/vues/installer.php'; ?>
 
 <?php if (!$formations): ?>
   <section class="carte-app centre"><p>Aucune formation n'est encore publiée. Reviens bientôt !</p></section>

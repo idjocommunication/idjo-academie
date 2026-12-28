@@ -30,6 +30,7 @@ La vitrine est en HTML, CSS et JavaScript. L'espace élève et l'admin sont en P
 ## Application installable
 
 - L'espace élève s'installe comme une application (Android, iPhone, ordinateur) : `app.webmanifest`, `sw.js`, `hors-ligne.html`, `assets/js/app.js`, `app/vues/installer.php`, images dans `assets/img/app/`.
+- Page à partager pour installer en un clic, sans connexion : `/installer` (`installer.html`, `assets/js/installer.js`).
 - Elle ouvre `/espace/` et affiche toujours le site en ligne : pas de mise à jour à part. Aucune page de l'élève ni vidéo n'est gardée sur l'appareil.
 - Après une modification de `hors-ligne.html`, change le numéro de `CACHE` dans `sw.js`.
 
