@@ -38,6 +38,8 @@ entete('Mes formations', ['zone' => 'espace']);
   <p class="chapeau-app"><?= $mes ? 'Reprends là où tu t\'es arrêté.' : 'Ton compte est prêt. Débloque une formation pour commencer, ou regarde les leçons d\'aperçu gratuites.' ?></p>
 </section>
 
+<?php require __DIR__ . '/../app/vues/installer.php'; ?>
+
 <?php if ($mes): ?>
 <section class="bloc-app">
   <h2 class="titre-bloc-app">Mes formations</h2>

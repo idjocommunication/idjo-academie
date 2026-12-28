@@ -77,4 +77,8 @@ entete('Mon compte', ['zone' => 'compte']);
     </form>
   </section>
 </div>
+<?php $permanent = true; require __DIR__ . '/../app/vues/installer.php'; ?>
+<form method="post" action="/compte/deconnexion.php" class="deconnexion-app">
+  <?= champ_csrf() ?><button class="bouton bouton--verre" type="submit">Se déconnecter</button>
+</form>
 <?php pied();

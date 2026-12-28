@@ -70,8 +70,8 @@ code { font-size: 0.8125rem; background: var(--fond-doux); border: 1px solid var
 .en-ligne { display: inline; }
 
 /* ---------- Connexion / inscription ---------- */
-.page-auth .app-contenu { display: grid; place-items: start center; padding-top: 48px; }
-.carte-auth { width: min(460px, 100%); background: var(--blanc); border: 1px solid var(--bord); border-radius: 24px; padding: 34px 30px; box-shadow: var(--ombre); display: grid; gap: 16px; }
+.page-auth .app-contenu { display: grid; grid-template-columns: minmax(0, 1fr); place-items: start center; padding-top: 48px; }
+.carte-auth { width: min(460px, 100%); background: var(--blanc); border: 1px solid var(--bord); border-radius: 24px; padding: 34px 30px; box-shadow: var(--ombre); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .carte-auth .titre-app { font-size: 1.85rem; }
 .carte-auth__sous { color: var(--texte-doux); margin-top: -6px; }
 .carte-auth__autre { text-align: center; font-size: 0.9375rem; color: var(--texte-doux); }
@@ -285,3 +285,29 @@ code { font-size: 0.8125rem; background: var(--fond-doux); border: 1px solid var
   .paiement { grid-template-columns: 1fr; }
   .paiement__recap { position: static; }
 }
+
+/* ---------- Application installée ---------- */
+.installer-app { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: #08060A; color: #FFFFFF; border-radius: 20px; padding: 20px 24px; margin-bottom: 32px; }
+.installer-app img { border-radius: 14px; flex: none; }
+.installer-app__texte { flex: 1 1 230px; }
+.installer-app h2 { font-family: var(--titres); font-weight: 600; font-size: 1.2rem; line-height: 1.2; color: #FFFFFF; margin-bottom: 6px; }
+.installer-app p { font-size: 0.9375rem; color: #D9D0D8; }
+.installer-app strong { color: #FFFFFF; }
+.installer-app p svg { display: inline; vertical-align: -3px; }
+.installer-app__actions { display: flex; align-items: center; gap: 16px; }
+.installer-app__fermer { background: none; border: 0; min-height: 44px; padding: 0 6px; font: inherit; font-size: 0.9375rem; color: #D9D0D8; text-decoration: underline; cursor: pointer; }
+.onglets-app { display: none; }
+
+@media (display-mode: standalone) {
+  .barre-app { padding-top: env(safe-area-inset-top); }
+  .barre-app__accueil, .barre-app__decouvrir { display: none !important; }
+}
+@media (display-mode: standalone) and (max-width: 720px) {
+  .avec-onglets .barre-app__liens { display: none; }
+  .avec-onglets { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .onglets-app { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--blanc); border-top: 1px solid var(--bord); padding-bottom: env(safe-area-inset-bottom); }
+  .onglets-app a { flex: 1; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 0.75rem; font-weight: 500; color: var(--texte-doux); text-decoration: none; }
+  .onglets-app a[aria-current="page"] { color: var(--neon); font-weight: 600; }
+  .onglets-app svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+}
+.deconnexion-app { margin-top: 24px; }

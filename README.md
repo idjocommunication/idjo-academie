@@ -27,6 +27,12 @@ La vitrine est en HTML, CSS et JavaScript. L'espace élève et l'admin sont en P
 - **Mettre le site à jour** : après un envoi sur GitHub, relance le déploiement Git du site dans hPanel (branche `main`, dossier `public_html`), ou demande-le à Claude. Les vidéos, la base et les images envoyées depuis l'admin ne sont jamais touchées.
 - **Tester sur un ordinateur** : `php -S 127.0.0.1:8766` à la racine, avec un fichier `app/config.local.php` (non envoyé sur GitHub) qui met `'url' => 'http://127.0.0.1:8766'` et `'mail' => ['mode' => 'fichier']`.
 
+## Application installable
+
+- L'espace élève s'installe comme une application (Android, iPhone, ordinateur) : `app.webmanifest`, `sw.js`, `hors-ligne.html`, `assets/js/app.js`, `app/vues/installer.php`, images dans `assets/img/app/`.
+- Elle ouvre `/espace/` et affiche toujours le site en ligne : pas de mise à jour à part. Aucune page de l'élève ni vidéo n'est gardée sur l'appareil.
+- Après une modification de `hors-ligne.html`, change le numéro de `CACHE` dans `sw.js`.
+
 ## Ce que tu peux modifier toi-même
 
 | Pour changer… | Ouvre le fichier |

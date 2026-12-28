@@ -2,6 +2,7 @@
 DirectoryIndex index.html index.php
 ErrorDocument 404 /404.html
 Options -Indexes
+AddType application/manifest+json .webmanifest
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
@@ -25,7 +26,7 @@ Options -Indexes
   Header always set X-Frame-Options "SAMEORIGIN"
   # Pages, styles et scripts : le navigateur vérifie à chaque visite s'il y a une nouvelle version
   # (sinon les visiteurs gardent l'ancien site jusqu'à 7 jours après une mise à jour).
-  <FilesMatch "\.(html|css|js)$">
+  <FilesMatch "\.(html|css|js|webmanifest)$">
     Header set Cache-Control "no-cache"
     Header unset Expires
   </FilesMatch>
