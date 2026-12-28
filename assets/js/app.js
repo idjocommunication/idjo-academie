@@ -17,6 +17,25 @@
     if (logo) logo.href = "/espace/";
   }
 
+  /* Vidéo de présentation : verticale sur téléphone, horizontale sur grand écran */
+  var ouvrir = document.querySelector("[data-presentation]"), projection = document.getElementById("projection");
+  if (ouvrir && projection) {
+    var film = projection.querySelector("video");
+    ouvrir.addEventListener("click", function () {
+      var portrait = matchMedia("(orientation: portrait) and (max-width: 720px)").matches;
+      var source = portrait ? film.dataset.portrait : film.dataset.paysage;
+      if (film.getAttribute("src") !== source) film.src = source;
+      projection.classList.toggle("projection--portrait", portrait);
+      if (projection.showModal) projection.showModal(); else projection.setAttribute("open", "");
+      var l = film.play();
+      if (l && l.catch) l.catch(function () {});
+    });
+    projection.querySelector(".projection__fermer").addEventListener("click", function () { if (projection.close) projection.close(); else { projection.removeAttribute("open"); film.pause(); } });
+    projection.addEventListener("click", function (e) { if (e.target === projection) projection.close(); });
+    projection.addEventListener("close", function () { film.pause(); });
+    film.addEventListener("ended", function () { if (document.fullscreenElement) document.exitFullscreen(); if (projection.close) projection.close(); });
+  }
+
   /* Un clic : installation directe, ou page /installer si le navigateur n'est pas prêt */
   var bloc = document.getElementById("installer-app");
   if (!bloc) return;

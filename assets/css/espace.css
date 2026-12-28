@@ -416,3 +416,17 @@ a:hover > .rond-lire { transform: scale(1.08); }
   body:not(.avec-onglets) .pied-app { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .eleve *, .eleve *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- Vidéo de présentation ---------- */
+.presentation { position: relative; display: block; width: 100%; max-width: 640px; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 24px; overflow: hidden; background: #08060A; cursor: pointer; text-align: left; font: inherit; transition: transform .15s var(--sortie); }
+.presentation:active { transform: scale(.98); }
+.presentation img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.presentation__texte { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 14px; padding: 60px 18px 16px; color: #FFFFFF; background: linear-gradient(0deg, rgba(8, 6, 10, .94) 35%, rgba(8, 6, 10, 0)); }
+.presentation__texte strong { display: block; font-weight: 600; font-size: 1.0625rem; line-height: 1.25; }
+.presentation__texte small { font-size: .875rem; color: #E3DAE2; }
+.presentation:hover .rond-lire { transform: scale(1.08); }
+.projection { margin: auto; padding: 0; border: 0; background: #08060A; border-radius: 20px; overflow: hidden; width: min(1100px, calc(100vw - 40px), calc((100vh - 60px) * 16 / 9)); aspect-ratio: 16 / 9; }
+.projection::backdrop { background: rgba(8, 6, 10, .88); }
+.projection video { width: 100%; height: 100%; display: block; object-fit: contain; }
+.projection--portrait { width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; aspect-ratio: auto; border-radius: 0; }
+.projection__fermer { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 48px; height: 48px; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(8, 6, 10, .75); color: #FFFFFF; cursor: pointer; }

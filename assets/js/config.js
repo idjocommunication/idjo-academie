@@ -16,11 +16,11 @@ window.CONFIG = {
   // Vidéo de présentation du haut de l'accueil (fichier .mp4 dans assets/video/).
   // Tant que c'est vide, l'accueil affiche « La vidéo de présentation arrive très bientôt ».
   // Exemple : "assets/video/presentation.mp4"
-  videoPresentation: "",
+  videoPresentation: "assets/video/presentation-16x9.mp4",
 
   // Page de vente où arrive le visiteur après avoir laissé son nom et son WhatsApp sur l'accueil.
   pageVente: "vente.html",
-  affichePresentation: "assets/img/flow/abidjan-nuit.webp",
+  affichePresentation: "assets/img/presentation-16x9.webp",
 
   formules: [
     {

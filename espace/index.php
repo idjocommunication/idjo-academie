@@ -91,6 +91,17 @@ entete('Mes formations', ['zone' => 'espace']);
 </section>
 <?php endforeach; ?>
 
+<section class="bloc-app">
+  <button type="button" class="presentation" data-presentation aria-haspopup="dialog">
+    <img src="/assets/img/presentation-16x9.webp" alt="" width="1280" height="720" loading="lazy">
+    <span class="presentation__texte"><span class="rond-lire"><?= icone('lire') ?></span><span><strong>Découvre la formation en vidéo</strong><small>Les 4 modules en 2 min 25</small></span></span>
+  </button>
+  <dialog class="projection" id="projection" aria-label="Vidéo de présentation">
+    <video controls playsinline preload="none" data-portrait="/assets/video/presentation-9x16.mp4" data-paysage="/assets/video/presentation-16x9.mp4"></video>
+    <button type="button" class="projection__fermer" aria-label="Fermer la vidéo"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </dialog>
+</section>
+
 <?php
 $apercus = [];
 foreach ($autres as $f) {
