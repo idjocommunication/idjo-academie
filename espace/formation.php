@@ -35,7 +35,7 @@ foreach ($modules as $m) {
 }
 $suivante = $suivante ?? ($modules[0]['lecons'][0] ?? null);
 
-entete($f['titre'], ['zone' => 'espace']);
+entete($f['titre'], ['zone' => 'espace', 'scripts' => ['/assets/js/espace.js']]);
 ?>
 <nav class="fil-app" aria-label="Fil d'Ariane"><a href="/espace/">Mes formations</a> <span aria-hidden="true">/</span> <span><?= e($f['titre']) ?></span></nav>
 
@@ -47,7 +47,7 @@ entete($f['titre'], ['zone' => 'espace']);
     <?php if ($acces): ?>
       <div class="barre-progression" role="progressbar" aria-valuenow="<?= $pct ?>" aria-valuemin="0" aria-valuemax="100" aria-label="Progression"><span style="width:<?= $pct ?>%"></span></div>
       <p class="petit"><?= $faites ?> sur <?= $total ?> leçons terminées · <?= $pct ?> %</p>
-      <?php if ($suivante): ?><a class="bouton" href="/espace/lecon.php?id=<?= (int) $suivante['id'] ?>"><?= $faites ? 'Continuer' : 'Commencer la formation' ?></a><?php endif; ?>
+      <?php if ($suivante): ?><a class="bouton bouton--grand bouton-suite" href="/espace/lecon.php?id=<?= (int) $suivante['id'] ?>"><?= icone('lire') ?><?= $faites ? 'Continuer' : 'Commencer la formation' ?></a><?php endif; ?>
     <?php endif; ?>
   </div>
   <?php if ($f['image']): ?><img class="tete-formation-app__image" src="/<?= e(ltrim($f['image'], '/')) ?>" alt=""><?php endif; ?>
@@ -80,21 +80,30 @@ entete($f['titre'], ['zone' => 'espace']);
 
 <section class="bloc-app">
   <h2 class="titre-bloc-app">Programme</h2>
+  <div class="outils-programme" hidden>
+    <label class="champ-recherche"><span class="visuellement-cache">Chercher une leçon</span><?= icone('cherche') ?><input type="search" placeholder="Chercher une leçon" autocomplete="off"></label>
+    <div class="puces" role="group" aria-label="Filtrer les leçons">
+      <button type="button" data-filtre="toutes" aria-pressed="true">Toutes</button>
+      <?php if ($acces): ?><button type="button" data-filtre="afaire" aria-pressed="false">À faire</button>
+      <button type="button" data-filtre="finie" aria-pressed="false">Terminées</button><?php else: ?><button type="button" data-filtre="ouverte" aria-pressed="false">Gratuites</button><?php endif; ?>
+    </div>
+  </div>
+  <p class="aucun-resultat" role="status" hidden>Aucune leçon ne correspond.</p>
   <div class="programme-app">
     <?php foreach ($modules as $i => $m): ?>
-    <details class="module-app" <?= $i === 0 ? 'open' : '' ?>>
+    <details class="module-app" id="module-<?= $i + 1 ?>" <?= $i === 0 ? 'open' : '' ?>>
       <summary>
         <span class="module-app__num">Module <?= $i + 1 ?></span>
         <strong><?= e($m['titre']) ?></strong>
-        <span class="petit"><?= count($m['lecons']) ?> leçons</span>
+        <span class="petit"><?= $acces ? count(array_filter($m['lecons'], fn($l) => !empty($progr[$l['id']]['terminee_le']))) . ' sur ' : '' ?><?= count($m['lecons']) ?> leçons</span>
       </summary>
       <ol class="lecons-app">
         <?php foreach ($m['lecons'] as $j => $l):
           $visible = $acces || $l['apercu_gratuit'];
           $finie = !empty($progr[$l['id']]['terminee_le']);
           $etat = $finie ? 'finie' : ($visible ? 'ouverte' : 'verrou'); ?>
-        <li class="lecon-app lecon-app--<?= $etat ?>">
-          <span class="lecon-app__etat" aria-hidden="true"><?= $finie ? '✓' : ($visible ? '▶' : '🔒') ?></span>
+        <li class="lecon-app lecon-app--<?= $etat ?>" data-etat="<?= $etat ?>">
+          <span class="lecon-app__etat" aria-hidden="true"><?= icone($finie ? 'coche' : ($visible ? 'lire' : 'cadenas')) ?></span>
           <?php if ($visible): ?>
             <a href="/espace/lecon.php?id=<?= (int) $l['id'] ?>"><?= ($i + 1) . '.' . ($j + 1) ?> <?= e($l['titre']) ?></a>
           <?php else: ?>

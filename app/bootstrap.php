@@ -776,3 +776,22 @@ function actif(string $chemin): string
     $fichier = dirname(__DIR__) . '/' . ltrim($chemin, '/');
     return $chemin . (is_file($fichier) ? '?v=' . filemtime($fichier) : '');
 }
+
+/** Petites icônes de l'espace élève. */
+function icone(string $nom): string
+{
+    $traces = [
+        'lire' => '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
+        'pause' => '<path d="M8.5 6v12M15.5 6v12" stroke-width="3"/>',
+        'coche' => '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+        'cadenas' => '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+        'suivant' => '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+        'precedent' => '<path d="M19 12H5m6-6-6 6 6 6"/>',
+        'recul' => '<path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 1 1 4 13"/>',
+        'avance' => '<path d="M20 5v5h-5"/><path d="M19.4 10A8 8 0 1 0 20 13"/>',
+        'cherche' => '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+        'liste' => '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+        'fichier' => '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/>',
+    ];
+    return '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' . ($traces[$nom] ?? '') . '</svg>';
+}

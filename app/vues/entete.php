@@ -36,7 +36,7 @@ $zone = $opts['zone'] ?? '';
   <link rel="stylesheet" href="<?= e(actif('/assets/css/style.css')) ?>">
   <link rel="stylesheet" href="<?= e(actif('/assets/css/espace.css')) ?>">
 </head>
-<body class="app <?= e($opts['classe'] ?? '') ?><?= $u ? ' avec-onglets' : '' ?>">
+<body class="app <?= e($opts['classe'] ?? '') ?><?= $u ? ' avec-onglets' : '' ?><?= $zone !== 'admin' ? ' eleve' : '' ?>">
 <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 <header class="barre-app">
   <div class="barre-app__interieur">

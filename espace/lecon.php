@@ -56,6 +56,15 @@ entete($l['titre'], ['zone' => 'espace', 'large' => true, 'scripts' => ['/assets
       <?php endif; ?>
     </div>
 
+    <?php if ($l['video_fichier']): ?>
+    <div class="commandes" role="group" aria-label="Commandes de la vidéo">
+      <button type="button" data-cmd="recul" aria-label="Reculer de 10 secondes"><?= icone('recul') ?><span>10 s</span></button>
+      <button type="button" class="commandes__lire" data-cmd="lire" aria-label="Lire"><span data-ic="lire"><?= icone('lire') ?></span><span data-ic="pause" hidden><?= icone('pause') ?></span></button>
+      <button type="button" data-cmd="avance" aria-label="Avancer de 10 secondes"><span>10 s</span><?= icone('avance') ?></button>
+      <button type="button" data-cmd="vitesse" aria-label="Vitesse de lecture : 1">1×</button>
+    </div>
+    <?php endif; ?>
+
     <div class="lecture__entete">
       <div>
         <p class="surtitre">Module <?= e(explode('.', $numeros[$l['id']])[0]) ?> · <?= e($l['module_titre']) ?></p>
@@ -66,7 +75,7 @@ entete($l['titre'], ['zone' => 'espace', 'large' => true, 'scripts' => ['/assets
         <input type="hidden" name="lecon" value="<?= (int) $l['id'] ?>">
         <input type="hidden" name="terminee" value="<?= empty($maProgression['terminee_le']) ? '1' : '0' ?>">
         <button class="bouton <?= empty($maProgression['terminee_le']) ? '' : 'bouton--verre' ?>" type="submit" data-fait="<?= empty($maProgression['terminee_le']) ? '0' : '1' ?>">
-          <?= empty($maProgression['terminee_le']) ? 'Marquer comme terminée' : '✓ Terminée' ?>
+          <?= icone('coche') ?><span><?= empty($maProgression['terminee_le']) ? 'J\'ai terminé' : 'Terminée' ?></span>
         </button>
       </form>
     </div>
@@ -78,17 +87,26 @@ entete($l['titre'], ['zone' => 'espace', 'large' => true, 'scripts' => ['/assets
       <h2 class="titre-bloc-app">Fichiers de la leçon</h2>
       <ul>
         <?php foreach ($fichiers as $fi): ?>
-        <li><a href="/media/fichier.php?id=<?= (int) $fi['id'] ?>"><span aria-hidden="true">📄</span> <?= e($fi['nom']) ?></a> <span class="petit"><?= e(taille_texte((int) $fi['taille'])) ?></span></li>
+        <li><a href="/media/fichier.php?id=<?= (int) $fi['id'] ?>"><?= icone('fichier') ?> <?= e($fi['nom']) ?></a> <span class="petit"><?= e(taille_texte((int) $fi['taille'])) ?></span></li>
         <?php endforeach; ?>
       </ul>
     </section>
     <?php endif; ?>
 
     <div class="navigation-lecons">
-      <?php if ($precedente): ?><a class="bouton bouton--verre" href="/espace/lecon.php?id=<?= (int) $precedente['id'] ?>">← Leçon précédente</a><?php else: ?><span></span><?php endif; ?>
-      <?php if ($suivanteL): ?><a class="bouton" href="/espace/lecon.php?id=<?= (int) $suivanteL['id'] ?>">Leçon suivante →</a><?php elseif (!$acces): ?><a class="bouton" href="/espace/formation.php?f=<?= e($f['slug']) ?>#debloquer">Débloquer la suite</a><?php endif; ?>
+      <?php if ($precedente): ?><a class="bouton bouton--verre" href="/espace/lecon.php?id=<?= (int) $precedente['id'] ?>"><?= icone('precedent') ?>Précédente</a><?php else: ?><span></span><?php endif; ?>
+      <?php if ($suivanteL): ?><a class="bouton" href="/espace/lecon.php?id=<?= (int) $suivanteL['id'] ?>">Leçon suivante<?= icone('suivant') ?></a><?php elseif (!$acces): ?><a class="bouton" href="/espace/formation.php?f=<?= e($f['slug']) ?>#debloquer">Débloquer la suite</a><?php endif; ?>
     </div>
   </div>
+
+  <dialog class="feuille" id="feuille-bravo" aria-labelledby="titre-bravo">
+    <span class="feuille__coche"><?= icone('coche') ?></span>
+    <h2 id="titre-bravo">Leçon terminée, bravo !</h2>
+    <p><span data-pct></span></p>
+    <?php if ($suivanteL): ?><a class="bouton bouton--grand" href="/espace/lecon.php?id=<?= (int) $suivanteL['id'] ?>">Leçon suivante<?= icone('suivant') ?></a>
+    <?php else: ?><a class="bouton bouton--grand" href="/espace/formation.php?f=<?= e($f['slug']) ?><?= $acces ? '' : '#debloquer' ?>"><?= $acces ? 'Voir ma progression' : 'Débloquer la suite' ?></a><?php endif; ?>
+    <button type="button" class="feuille__fermer">Rester sur cette leçon</button>
+  </dialog>
 
   <aside class="lecture__sommaire" aria-label="Sommaire">
     <?php foreach ($modules as $i => $m): ?>
@@ -99,7 +117,7 @@ entete($l['titre'], ['zone' => 'espace', 'large' => true, 'scripts' => ['/assets
             $visible = $acces || $x['apercu_gratuit'];
             $finie = !empty($progr[$x['id']]['terminee_le']); ?>
           <li class="<?= (int) $x['id'] === (int) $l['id'] ? 'en-cours' : '' ?> <?= $finie ? 'finie' : '' ?>">
-            <span aria-hidden="true"><?= $finie ? '✓' : ($visible ? '▶' : '🔒') ?></span>
+            <span aria-hidden="true"><?= icone($finie ? 'coche' : ($visible ? 'lire' : 'cadenas')) ?></span>
             <?php if ($visible): ?><a href="/espace/lecon.php?id=<?= (int) $x['id'] ?>" <?= (int) $x['id'] === (int) $l['id'] ? 'aria-current="page"' : '' ?>><?= e($numeros[$x['id']] . ' ' . $x['titre']) ?></a>
             <?php else: ?><span><?= e($numeros[$x['id']] . ' ' . $x['titre']) ?></span><?php endif; ?>
           </li>
